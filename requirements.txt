@@ -1,0 +1,21 @@
+# Internal Document-QA RAG service
+# last updated 2023-03, do not touch
+# These pins were validated against prod in Q1 2023. Frozen since.
+
+openai==0.28.0
+langchain==0.0.150
+llama-index==0.5.27
+pinecone-client==2.2.1
+chromadb==0.3.21
+faiss-cpu==1.7.2
+tiktoken==0.3.3
+transformers==5.10.0
+huggingface-hub==0.10.0
+sentence-transformers==2.2.0
+cohere==2.9.0
+anthropic>=0.40.0
+ai21==1.0.0
+flask==1.1.2
+requests==2.25.1
+numpy==1.21.0
+pydantic==1.9.0

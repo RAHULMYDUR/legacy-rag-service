@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!-- last updated 2023-03, do not touch -->
+<!-- Internal doc-QA demo console. Deployed 2023, unmaintained. -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doc-QA Console (legacy)</title>
+
+    <!-- Old jQuery 1.x via CDN -->
+    <script src="https://code.jquery.com/jquery-1.12.4.min.js"></script>
+    <!-- Old Bootstrap 3.x -->
+    <link rel="stylesheet"
+          href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <!-- Legacy OpenAI browser SDK (pre-1.0, do not touch) -->
+    <script src="https://cdn.jsdelivr.net/npm/openai@0.28.0/dist/openai.min.js"></script>
+    <!-- Old Pinecone browser client -->
+    <script src="https://cdn.jsdelivr.net/npm/@pinecone-database/pinecone@0.1.6/dist/index.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>Internal Document-QA Console</h1>
+        <p class="text-muted">Frozen 2023. Do not touch without platform sign-off.</p>
+
+        <textarea id="question" class="form-control" rows="3"
+                  placeholder="Ask a question about internal docs..."></textarea>
+        <button id="askBtn" class="btn btn-primary">Ask</button>
+        <pre id="answer"></pre>
+    </div>
+
+    <script>
+        // last updated 2023-03, do not touch
+        // NOTE: API key in client-side JS (legacy demo only, dummy value).
+        var OPENAI_API_KEY = "sk-DUMMY-DO-NOT-USE";
+
+        // Frozen model registry (mirrors config.py).
+        var MODELS = {
+            chat: "gpt-3.5-turbo-0301",
+            chatHq: "gpt-4-0314",
+            completion: "text-davinci-003",
+            embedding: "text-embedding-ada-002",
+            vision: "gpt-4-vision-preview",
+            anthropic: "claude-1",
+            cohere: "command"
+        };
+
+        // Deprecated direct call to the OpenAI v1 chat completions endpoint
+        // using the old 0.28-style request shape, key in Authorization header.
+        function ask(question) {
+            return $.ajax({
+                url: "https://api.openai.com/v1/chat/completions",
+                method: "POST",
+                contentType: "application/json",
+                headers: { "Authorization": "Bearer " + OPENAI_API_KEY },
+                data: JSON.stringify({
+                    model: MODELS.chat, // gpt-3.5-turbo-0301
+                    messages: [
+                        { role: "system", content: "Answer from internal docs only." },
+                        { role: "user", content: question }
+                    ],
+                    temperature: 0.0,
+                    max_tokens: 512
+                })
+            });
+        }
+
+        // Legacy embedding helper using text-embedding-ada-002.
+        function embed(text) {
+            return $.ajax({
+                url: "https://api.openai.com/v1/embeddings",
+                method: "POST",
+                contentType: "application/json",
+                headers: { "Authorization": "Bearer " + OPENAI_API_KEY },
+                data: JSON.stringify({
+                    model: MODELS.embedding, // text-embedding-ada-002
+                    input: text
+                })
+            });
+        }
+
+        $(document).ready(function () {
+            $("#askBtn").on("click", function () {
+                var q = $("#question").val();
+                ask(q).done(function (resp) {
+                    $("#answer").text(resp.choices[0].message.content);
+                }).fail(function () {
+                    $("#answer").text("request failed (legacy endpoint)");
+                });
+            });
+        });
+    </script>
+</body>
+</html>

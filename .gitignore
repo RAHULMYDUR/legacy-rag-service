@@ -1,0 +1,6 @@
+# last updated 2023-02, do not touch
+__pycache__/
+*.pyc
+.env
+*.log
+.index_cache/
